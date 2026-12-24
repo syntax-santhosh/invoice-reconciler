@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Invoice & Bank Statement Reconciler
 
-## Getting Started
+An enterprise-ready Accounts Payable web application that automates matching Indian vendor invoices against bank statement CSVs, masks sensitive PII before AI processing, and routes exceptions through a governed approval workflow.
 
-First, run the development server:
+## Why Use This Web App?
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Zero-Trust PII Governance**: Automatically redacts emails (`[EMAIL_MASKED]`), phone numbers (`[PHONE_MASKED]`), and bank account numbers (`[ACCOUNT_MASKED]`) before any invoice data reaches the AI model, with a live redaction counter in the header.
+- **Instant AI Invoice Extraction**: Supports drag-and-drop extraction from `.pdf`, `.png`, `.jpg`, and `.txt` invoices via Google Gemini (`gemini-3.5-flash-lite`), returning validated structured JSON (`vendor_name`, `invoice_no`, `date`, `gstin`, `subtotal`, `tax_amount`, `amount`, `line_items`).
+- **Deterministic + Fuzzy Reconciliation**: Combines exact invoice number/amount matching with fuzzy matching on vendor name, date (`±3` days), and rounding tolerance (`±₹10`) to categorize every row as `Matched`, `Mismatch`, `Duplicate`, or `Missing GST`.
+- **Strict Role-Based Access Control (RBAC)**:
+  - **Finance Analyst**: Uploads bank statement CSVs and vendor invoices, triggers reconciliation, and flags exceptions for review—without access to `Approve` or `Reject` controls.
+  - **Finance Manager**: Reviews flagged exceptions, enforces mandatory audit comments on `Approve`/`Reject` decisions, and exports reconciled CSV reports.
+- **Full Auditability & Instant Demo**: Features an append-only Audit Log drawer tracking every action (`AI_EXTRACTED`, `FLAGGED_FOR_APPROVAL`, `APPROVED`, `REJECTED`, `REPORT_EXPORTED`), KPI summary cards, filterable exception views, and a 1-click **Load Sample Data** mode.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Frontend & API**: Next.js (App Router), TypeScript, Tailwind CSS, `lucide-react`
+- **AI Engine**: Google Gemini API (`gemini-3.5-flash-lite`)
+- **Deployment**: Vercel (`/apps/invoice-reconciler` & `/api/reconcile/extract`)
